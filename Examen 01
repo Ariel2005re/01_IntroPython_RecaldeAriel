@@ -1,0 +1,654 @@
+{
+  "metadata": {
+    "kernelspec": {
+      "language": "python",
+      "display_name": "Python 3",
+      "name": "python3"
+    },
+    "language_info": {
+      "name": "python",
+      "version": "3.6.6",
+      "mimetype": "text/x-python",
+      "codemirror_mode": {
+        "name": "ipython",
+        "version": 3
+      },
+      "pygments_lexer": "ipython3",
+      "nbconvert_exporter": "python",
+      "file_extension": ".py"
+    },
+    "kaggle": {
+      "accelerator": "none",
+      "dataSources": [
+        {
+          "sourceType": "datasetVersion",
+          "sourceId": 5261048
+        }
+      ],
+      "isInternetEnabled": false,
+      "language": "python",
+      "sourceType": "notebook",
+      "isGpuEnabled": false
+    },
+    "colab": {
+      "name": "notebook4bc4e22abe",
+      "provenance": [],
+      "include_colab_link": true
+    }
+  },
+  "nbformat_minor": 0,
+  "nbformat": 4,
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/Ariel2005re/01_IntroPython_RecaldeAriel/blob/main/Examen%2001\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "source": [
+        "# IMPORTANT: RUN THIS CELL IN ORDER TO IMPORT YOUR KAGGLE DATA SOURCES,\n",
+        "# THEN FEEL FREE TO DELETE THIS CELL.\n",
+        "# NOTE: THIS NOTEBOOK ENVIRONMENT DIFFERS FROM KAGGLE'S PYTHON\n",
+        "# ENVIRONMENT SO THERE MAY BE MISSING LIBRARIES USED BY YOUR\n",
+        "# NOTEBOOK.\n",
+        "import kagglehub\n",
+        "gayatriwagadre_pwc_call_centre_analysis_path = kagglehub.dataset_download('gayatriwagadre/pwc-call-centre-analysis')\n",
+        "\n",
+        "print('Data source import complete.')\n"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "2zzsHXqTloyv",
+        "outputId": "dd877e93-e27c-4893-877d-ab45e2ba1f8f"
+      },
+      "cell_type": "code",
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Using Colab cache for faster access to the 'pwc-call-centre-analysis' dataset.\n",
+            "Data source import complete.\n"
+          ]
+        }
+      ],
+      "execution_count": 17
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import seaborn as sns"
+      ],
+      "metadata": {
+        "trusted": true,
+        "id": "oyZufZklloyx"
+      },
+      "outputs": [],
+      "execution_count": 16
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import os\n",
+        "\n",
+        "for root, dirs, files in os.walk(gayatriwagadre_pwc_call_centre_analysis_path):\n",
+        "    for file in files:\n",
+        "        print(os.path.join(root, file))"
+      ],
+      "metadata": {
+        "id": "AZRoCJxkqhwD",
+        "outputId": "78ef1200-842d-45d2-ffb0-092eb638d3d3",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        }
+      },
+      "execution_count": 29,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "/kaggle/input/pwc-call-centre-analysis/01 Call-Center-Dataset.xlsx\n",
+            "/kaggle/input/pwc-call-centre-analysis/pwc Power BI.pbix\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df = pd.read_excel('/kaggle/input/pwc-call-centre-analysis/01 Call-Center-Dataset.xlsx')\n",
+        "df"
+      ],
+      "metadata": {
+        "id": "32J5_ftiqfaM",
+        "outputId": "61098fc9-93f7-4849-e2d7-6b8b593d49da",
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 615
+        }
+      },
+      "execution_count": 33,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "     Call Id    Agent        Date      Time              Topic Answered (Y/N)  \\\n",
+              "0     ID0001    Diane  2021-01-01  09:12:58   Contract related              Y   \n",
+              "1     ID0002    Becky  2021-01-01  09:12:58  Technical Support              Y   \n",
+              "2     ID0003  Stewart  2021-01-01  09:47:31   Contract related              Y   \n",
+              "3     ID0004     Greg  2021-01-01  09:47:31   Contract related              Y   \n",
+              "4     ID0005    Becky  2021-01-01  10:00:29    Payment related              Y   \n",
+              "...      ...      ...         ...       ...                ...            ...   \n",
+              "4995  ID4996      Jim  2021-03-31  16:37:55    Payment related              Y   \n",
+              "4996  ID4997    Diane  2021-03-31  16:45:07    Payment related              Y   \n",
+              "4997  ID4998    Diane  2021-03-31  16:53:46    Payment related              Y   \n",
+              "4998  ID4999      Jim  2021-03-31  17:02:24          Streaming              Y   \n",
+              "4999  ID5000    Diane  2021-03-31  17:39:50   Contract related              N   \n",
+              "\n",
+              "     Resolved  Speed of answer in seconds AvgTalkDuration  Satisfaction rating  \n",
+              "0           Y                       109.0        00:02:23                  3.0  \n",
+              "1           N                        70.0        00:04:02                  3.0  \n",
+              "2           Y                        10.0        00:02:11                  3.0  \n",
+              "3           Y                        53.0        00:00:37                  2.0  \n",
+              "4           Y                        95.0        00:01:00                  3.0  \n",
+              "...       ...                         ...             ...                  ...  \n",
+              "4995        Y                        22.0        00:05:40                  1.0  \n",
+              "4996        Y                       100.0        00:03:16                  3.0  \n",
+              "4997        Y                        84.0        00:01:49                  4.0  \n",
+              "4998        Y                        98.0        00:00:58                  5.0  \n",
+              "4999        N                         NaN             NaN                  NaN  \n",
+              "\n",
+              "[5000 rows x 10 columns]"
+            ],
+            "text/html": [
+              "\n",
+              "  <div id=\"df-8de043ff-7e54-40f9-be16-4151bab2b46f\" class=\"colab-df-container\">\n",
+              "    <div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>Call Id</th>\n",
+              "      <th>Agent</th>\n",
+              "      <th>Date</th>\n",
+              "      <th>Time</th>\n",
+              "      <th>Topic</th>\n",
+              "      <th>Answered (Y/N)</th>\n",
+              "      <th>Resolved</th>\n",
+              "      <th>Speed of answer in seconds</th>\n",
+              "      <th>AvgTalkDuration</th>\n",
+              "      <th>Satisfaction rating</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>0</th>\n",
+              "      <td>ID0001</td>\n",
+              "      <td>Diane</td>\n",
+              "      <td>2021-01-01</td>\n",
+              "      <td>09:12:58</td>\n",
+              "      <td>Contract related</td>\n",
+              "      <td>Y</td>\n",
+              "      <td>Y</td>\n",
+              "      <td>109.0</td>\n",
+              "      <td>00:02:23</td>\n",
+              "      <td>3.0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>1</th>\n",
+              "      <td>ID0002</td>\n",
+              "      <td>Becky</td>\n",
+              "      <td>2021-01-01</td>\n",
+              "      <td>09:12:58</td>\n",
+              "      <td>Technical Support</td>\n",
+              "      <td>Y</td>\n",
+              "      <td>N</td>\n",
+              "      <td>70.0</td>\n",
+              "      <td>00:04:02</td>\n",
+              "      <td>3.0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>2</th>\n",
+              "      <td>ID0003</td>\n",
+              "      <td>Stewart</td>\n",
+              "      <td>2021-01-01</td>\n",
+              "      <td>09:47:31</td>\n",
+              "      <td>Contract related</td>\n",
+              "      <td>Y</td>\n",
+              "      <td>Y</td>\n",
+              "      <td>10.0</td>\n",
+              "      <td>00:02:11</td>\n",
+              "      <td>3.0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>3</th>\n",
+              "      <td>ID0004</td>\n",
+              "      <td>Greg</td>\n",
+              "      <td>2021-01-01</td>\n",
+              "      <td>09:47:31</td>\n",
+              "      <td>Contract related</td>\n",
+              "      <td>Y</td>\n",
+              "      <td>Y</td>\n",
+              "      <td>53.0</td>\n",
+              "      <td>00:00:37</td>\n",
+              "      <td>2.0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>4</th>\n",
+              "      <td>ID0005</td>\n",
+              "      <td>Becky</td>\n",
+              "      <td>2021-01-01</td>\n",
+              "      <td>10:00:29</td>\n",
+              "      <td>Payment related</td>\n",
+              "      <td>Y</td>\n",
+              "      <td>Y</td>\n",
+              "      <td>95.0</td>\n",
+              "      <td>00:01:00</td>\n",
+              "      <td>3.0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>...</th>\n",
+              "      <td>...</td>\n",
+              "      <td>...</td>\n",
+              "      <td>...</td>\n",
+              "      <td>...</td>\n",
+              "      <td>...</td>\n",
+              "      <td>...</td>\n",
+              "      <td>...</td>\n",
+              "      <td>...</td>\n",
+              "      <td>...</td>\n",
+              "      <td>...</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>4995</th>\n",
+              "      <td>ID4996</td>\n",
+              "      <td>Jim</td>\n",
+              "      <td>2021-03-31</td>\n",
+              "      <td>16:37:55</td>\n",
+              "      <td>Payment related</td>\n",
+              "      <td>Y</td>\n",
+              "      <td>Y</td>\n",
+              "      <td>22.0</td>\n",
+              "      <td>00:05:40</td>\n",
+              "      <td>1.0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>4996</th>\n",
+              "      <td>ID4997</td>\n",
+              "      <td>Diane</td>\n",
+              "      <td>2021-03-31</td>\n",
+              "      <td>16:45:07</td>\n",
+              "      <td>Payment related</td>\n",
+              "      <td>Y</td>\n",
+              "      <td>Y</td>\n",
+              "      <td>100.0</td>\n",
+              "      <td>00:03:16</td>\n",
+              "      <td>3.0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>4997</th>\n",
+              "      <td>ID4998</td>\n",
+              "      <td>Diane</td>\n",
+              "      <td>2021-03-31</td>\n",
+              "      <td>16:53:46</td>\n",
+              "      <td>Payment related</td>\n",
+              "      <td>Y</td>\n",
+              "      <td>Y</td>\n",
+              "      <td>84.0</td>\n",
+              "      <td>00:01:49</td>\n",
+              "      <td>4.0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>4998</th>\n",
+              "      <td>ID4999</td>\n",
+              "      <td>Jim</td>\n",
+              "      <td>2021-03-31</td>\n",
+              "      <td>17:02:24</td>\n",
+              "      <td>Streaming</td>\n",
+              "      <td>Y</td>\n",
+              "      <td>Y</td>\n",
+              "      <td>98.0</td>\n",
+              "      <td>00:00:58</td>\n",
+              "      <td>5.0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>4999</th>\n",
+              "      <td>ID5000</td>\n",
+              "      <td>Diane</td>\n",
+              "      <td>2021-03-31</td>\n",
+              "      <td>17:39:50</td>\n",
+              "      <td>Contract related</td>\n",
+              "      <td>N</td>\n",
+              "      <td>N</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "<p>5000 rows × 10 columns</p>\n",
+              "</div>\n",
+              "    <div class=\"colab-df-buttons\">\n",
+              "\n",
+              "  <div class=\"colab-df-container\">\n",
+              "    <button class=\"colab-df-convert\" onclick=\"convertToInteractive('df-8de043ff-7e54-40f9-be16-4151bab2b46f')\"\n",
+              "            title=\"Convert this dataframe to an interactive table.\"\n",
+              "            style=\"display:none;\">\n",
+              "\n",
+              "  <svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\" viewBox=\"0 -960 960 960\">\n",
+              "    <path d=\"M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z\"/>\n",
+              "  </svg>\n",
+              "    </button>\n",
+              "\n",
+              "  <style>\n",
+              "    .colab-df-container {\n",
+              "      display:flex;\n",
+              "      gap: 12px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert {\n",
+              "      background-color: #E8F0FE;\n",
+              "      border: none;\n",
+              "      border-radius: 50%;\n",
+              "      cursor: pointer;\n",
+              "      display: none;\n",
+              "      fill: #1967D2;\n",
+              "      height: 32px;\n",
+              "      padding: 0 0 0 0;\n",
+              "      width: 32px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert:hover {\n",
+              "      background-color: #E2EBFA;\n",
+              "      box-shadow: 0px 1px 2px rgba(60, 64, 67, 0.3), 0px 1px 3px 1px rgba(60, 64, 67, 0.15);\n",
+              "      fill: #174EA6;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-buttons div {\n",
+              "      margin-bottom: 4px;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert {\n",
+              "      background-color: #3B4455;\n",
+              "      fill: #D2E3FC;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert:hover {\n",
+              "      background-color: #434B5C;\n",
+              "      box-shadow: 0px 1px 3px 1px rgba(0, 0, 0, 0.15);\n",
+              "      filter: drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.3));\n",
+              "      fill: #FFFFFF;\n",
+              "    }\n",
+              "  </style>\n",
+              "\n",
+              "    <script>\n",
+              "      const buttonEl =\n",
+              "        document.querySelector('#df-8de043ff-7e54-40f9-be16-4151bab2b46f button.colab-df-convert');\n",
+              "      buttonEl.style.display =\n",
+              "        google.colab.kernel.accessAllowed ? 'block' : 'none';\n",
+              "\n",
+              "      async function convertToInteractive(key) {\n",
+              "        const element = document.querySelector('#df-8de043ff-7e54-40f9-be16-4151bab2b46f');\n",
+              "        const dataTable =\n",
+              "          await google.colab.kernel.invokeFunction('convertToInteractive',\n",
+              "                                                    [key], {});\n",
+              "        if (!dataTable) return;\n",
+              "\n",
+              "        const docLinkHtml = 'Like what you see? Visit the ' +\n",
+              "          '<a target=\"_blank\" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'\n",
+              "          + ' to learn more about interactive tables.';\n",
+              "        element.innerHTML = '';\n",
+              "        dataTable['output_type'] = 'display_data';\n",
+              "        await google.colab.output.renderOutput(dataTable, element);\n",
+              "        const docLink = document.createElement('div');\n",
+              "        docLink.innerHTML = docLinkHtml;\n",
+              "        element.appendChild(docLink);\n",
+              "      }\n",
+              "    </script>\n",
+              "  </div>\n",
+              "\n",
+              "\n",
+              "  <div id=\"id_23f52bcf-46a5-4fa0-92ac-2327d803cbd5\">\n",
+              "    <style>\n",
+              "      .colab-df-generate {\n",
+              "        background-color: #E8F0FE;\n",
+              "        border: none;\n",
+              "        border-radius: 50%;\n",
+              "        cursor: pointer;\n",
+              "        display: none;\n",
+              "        fill: #1967D2;\n",
+              "        height: 32px;\n",
+              "        padding: 0 0 0 0;\n",
+              "        width: 32px;\n",
+              "      }\n",
+              "\n",
+              "      .colab-df-generate:hover {\n",
+              "        background-color: #E2EBFA;\n",
+              "        box-shadow: 0px 1px 2px rgba(60, 64, 67, 0.3), 0px 1px 3px 1px rgba(60, 64, 67, 0.15);\n",
+              "        fill: #174EA6;\n",
+              "      }\n",
+              "\n",
+              "      [theme=dark] .colab-df-generate {\n",
+              "        background-color: #3B4455;\n",
+              "        fill: #D2E3FC;\n",
+              "      }\n",
+              "\n",
+              "      [theme=dark] .colab-df-generate:hover {\n",
+              "        background-color: #434B5C;\n",
+              "        box-shadow: 0px 1px 3px 1px rgba(0, 0, 0, 0.15);\n",
+              "        filter: drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.3));\n",
+              "        fill: #FFFFFF;\n",
+              "      }\n",
+              "    </style>\n",
+              "    <button class=\"colab-df-generate\" onclick=\"generateWithVariable('df')\"\n",
+              "            title=\"Generate code using this dataframe.\"\n",
+              "            style=\"display:none;\">\n",
+              "\n",
+              "  <svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\"viewBox=\"0 0 24 24\"\n",
+              "       width=\"24px\">\n",
+              "    <path d=\"M7,19H8.4L18.45,9,17,7.55,7,17.6ZM5,21V16.75L18.45,3.32a2,2,0,0,1,2.83,0l1.4,1.43a1.91,1.91,0,0,1,.58,1.4,1.91,1.91,0,0,1-.58,1.4L9.25,21ZM18.45,9,17,7.55Zm-12,3A5.31,5.31,0,0,0,4.9,8.1,5.31,5.31,0,0,0,1,6.5,5.31,5.31,0,0,0,4.9,4.9,5.31,5.31,0,0,0,6.5,1,5.31,5.31,0,0,0,8.1,4.9,5.31,5.31,0,0,0,12,6.5,5.46,5.46,0,0,0,6.5,12Z\"/>\n",
+              "  </svg>\n",
+              "    </button>\n",
+              "    <script>\n",
+              "      (() => {\n",
+              "      const buttonEl =\n",
+              "        document.querySelector('#id_23f52bcf-46a5-4fa0-92ac-2327d803cbd5 button.colab-df-generate');\n",
+              "      buttonEl.style.display =\n",
+              "        google.colab.kernel.accessAllowed ? 'block' : 'none';\n",
+              "\n",
+              "      buttonEl.onclick = () => {\n",
+              "        google.colab.notebook.generateWithVariable('df');\n",
+              "      }\n",
+              "      })();\n",
+              "    </script>\n",
+              "  </div>\n",
+              "\n",
+              "    </div>\n",
+              "  </div>\n"
+            ],
+            "application/vnd.google.colaboratory.intrinsic+json": {
+              "type": "dataframe",
+              "variable_name": "df",
+              "summary": "{\n  \"name\": \"df\",\n  \"rows\": 5000,\n  \"fields\": [\n    {\n      \"column\": \"Call Id\",\n      \"properties\": {\n        \"dtype\": \"string\",\n        \"num_unique_values\": 5000,\n        \"samples\": [\n          \"ID1502\",\n          \"ID2587\",\n          \"ID2654\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Agent\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 8,\n        \"samples\": [\n          \"Becky\",\n          \"Joe\",\n          \"Diane\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Date\",\n      \"properties\": {\n        \"dtype\": \"object\",\n        \"num_unique_values\": 90,\n        \"samples\": [\n          \"2021-02-10\",\n          \"2021-01-23\",\n          \"2021-02-25\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Time\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 375,\n        \"samples\": [\n          \"18:00:00\",\n          \"11:42:43\",\n          \"13:42:14\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Topic\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 5,\n        \"samples\": [\n          \"Technical Support\",\n          \"Streaming\",\n          \"Payment related\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Answered (Y/N)\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 2,\n        \"samples\": [\n          \"N\",\n          \"Y\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Resolved\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 2,\n        \"samples\": [\n          \"N\",\n          \"Y\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Speed of answer in seconds\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 33.59287224625143,\n        \"min\": 10.0,\n        \"max\": 125.0,\n        \"num_unique_values\": 116,\n        \"samples\": [\n          71.0,\n          95.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"AvgTalkDuration\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 391,\n        \"samples\": [\n          \"00:00:32\",\n          \"00:06:45\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Satisfaction rating\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 1.2122197189684802,\n        \"min\": 1.0,\n        \"max\": 5.0,\n        \"num_unique_values\": 5,\n        \"samples\": [\n          2.0,\n          1.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    }\n  ]\n}"
+            }
+          },
+          "metadata": {},
+          "execution_count": 33
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# KPI 1 Tasa de Resolucion en la Llamada\n",
+        "total_llamadas = len(df)\n",
+        "resueltas = df[df['Resolved'] == 'Y'].shape[0]\n",
+        "Call_Resolution = (resueltas / total_llamadas) * 100\n",
+        "print(f\"KPI 1 - Tasa de Resolución: {Call_Resolution:.1f}%\")"
+      ],
+      "metadata": {
+        "id": "sF7yTNtbsDf8",
+        "outputId": "52264303-de65-468f-ea82-64d2ebb3874d",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        }
+      },
+      "execution_count": 50,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "KPI 1 - Tasa de Resolución: 72.9%\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "Se guarda la cantidad de llamandas en la variable total_llamadas, que es igual al numero de colmunas de la base de datos, se crea otra variable de las llamadas resueltas, con los valores de la columna Resolver iguales a \"Y\", se divide para el total de llamadas y multiplica por 100, para obtener en poircentaje"
+      ],
+      "metadata": {
+        "id": "t_BsJfs-uD_x"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# KPI 2 Promedio en el tiempo de espera\n",
+        "tiempo_Espera = df['Speed of answer in seconds'].mean()\n",
+        "print(f\"KPI 2 - Tiempo Promedio de Respuesta: {tiempo_Espera:.2f} segundos\")"
+      ],
+      "metadata": {
+        "id": "InL2u71wyLxT",
+        "outputId": "45d91d72-e398-4a99-cd03-ff2a9c3fa7e2",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        }
+      },
+      "execution_count": 55,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "KPI 2 - Tiempo Promedio de Respuesta: 67.52 segundos\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "Se asiga la columa de Speed of answer, a la varialbe Tiempo_Espera y con la función mean se obtiene el promedio directo de los valores numericos ignorando otra clase de valores como los NaN que son llamadas sin respuesta"
+      ],
+      "metadata": {
+        "id": "TuDgnElnzAqi"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# KPI 3: Promedio Satisfacciójn del cliente\n",
+        "Satisfaccion_Promedio = df['Satisfaction rating'].mean()\n",
+        "print(f\"KPI 3 - Satifacción de promedio de los clientes : {Satisfaccion_Promedio:.1f} / 5\")"
+      ],
+      "metadata": {
+        "id": "C3w-8evG0EAa",
+        "outputId": "117fc397-c49b-4787-bbb9-52eed371f6c2",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        }
+      },
+      "execution_count": 57,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "KPI 3 - Satifacción de promedio de los clientes : 3.4 / 5\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "Se usa nuevamente la función mean que suma los valores de la satisfacción de los clientes y los divide para el numero de filas, devolviendo el promedio de satisfaccion"
+      ],
+      "metadata": {
+        "id": "MqkGoe_n4Z-a"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# KPI 4: Volumen de llamadas y tasa de abandono por agente\n",
+        "kpi4 = df.groupby('Agent').agg(\n",
+        "    Total_llamadas=('Call Id', 'count'),\n",
+        "    Abandonadas=('Answered (Y/N)', lambda x: (x == 'N').sum())\n",
+        ").reset_index()\n",
+        "\n",
+        "kpi4['Tasa_abandono_%'] = (kpi4['Abandonadas'] / kpi4['Total_llamadas'] * 100).round(2)\n",
+        "print(kpi4.sort_values('Tasa_abandono_%', ascending=False).to_string(index=False))"
+      ],
+      "metadata": {
+        "id": "c8R-1c4O4cvA",
+        "outputId": "47c75280-ece8-45dc-cbac-64e9aef09a5b",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        }
+      },
+      "execution_count": 66,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "  Agent  Total_llamadas  Abandonadas  Tasa_abandono_%\n",
+            "  Diane             633          132            20.85\n",
+            "   Greg             624          122            19.55\n",
+            "    Jim             666          130            19.52\n",
+            " Martha             638          124            19.44\n",
+            "    Joe             593          109            18.38\n",
+            "  Becky             631          114            18.07\n",
+            "Stewart             582          105            18.04\n",
+            "    Dan             633          110            17.38\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "Se usa la funcion gropuby para agrupar los agentes de atencion y con el agg dentro de cada grupo aplica un funcion a cada columna, se asigna x = N y genera valores de true y false que con sum se suman los true y da el total de cuentas llamdas perdio el agente. despues se realiza un division entre las llamdas abandonas y el total de llamadas, multiplicar por 100 y asi obtener en porcentarje de llamadas perdidas"
+      ],
+      "metadata": {
+        "id": "a2ewkiBn5C9B"
+      }
+    }
+  ]
+}
